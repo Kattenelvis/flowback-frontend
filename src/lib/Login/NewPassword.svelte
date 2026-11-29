@@ -12,15 +12,14 @@
 	import { _ } from 'svelte-i18n';
 	import { userStore } from '$lib/User/interfaces';
 
+	const codeFromLink = $page.url.searchParams.get('verification_code');
+
 	let password: string,
 		password2: string,
-		verification_code: string,
+		verification_code = codeFromLink ?? '',
 		loading = false;
 
 	async function verifyAccount() {
-		if (env.PUBLIC_EMAIL_REGISTRATION === 'TRUE')
-			verification_code = $page.url.searchParams.get('verification_code') ?? '';
-
 		if (password !== password2) {
 			ErrorHandlerStore.set({ message: 'Passwords do not match', success: false });
 			return;
@@ -55,7 +54,7 @@
 		//Done with account registration, redirect
 		ErrorHandlerStore.set({ message: 'Success', success: true });
 
-		localStorage.setItem('token', json.token);
+		localStorage.setItem('token', json?.token ?? json);
 
 		{
 			const { json } = await fetchRequest('GET', 'user');
@@ -82,7 +81,7 @@
 <form class="flex flex-col gap-5" on:submit|preventDefault={verifyAccount}>
 	<AuthInput label="New Password" bind:value={password} type="password" autocomplete="new-password" required />
 	<AuthInput label="Confirm Password" bind:value={password2} type="password" autocomplete="new-password" required />
-	{#if !(env.PUBLIC_EMAIL_REGISTRATION === 'TRUE')}
+	{#if !codeFromLink}
 		<AuthInput label="Verification Code" bind:value={verification_code} autocomplete="one-time-code" required />
 	{/if}
 
