@@ -132,6 +132,7 @@ with the "See more" button, so the card itself must not be a button (it contains
 				<img
 					src={commentSymbol}
 					alt="Comment"
+					title="View comments for this proposal"
 					class="w-6 h-6 mr-2"
 					class:saturate-0={commentFilterProposalId !== proposal.id}
 				/>
